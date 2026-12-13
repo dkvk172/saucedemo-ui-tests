@@ -1,19 +1,36 @@
-from playwright.sync_api import Page
+from __future__ import annotations
 
-class CartPage():
-    def __init__(self, page: Page):
-        self.page = page
-        self.cart_link = page.locator("[data-test=\"shopping-cart-link\"]")
-        self.checkout_button =page.locator("[data-test=\"checkout\"]")
-        self.firstname = page.locator("[data-test=\"firstName\"]")
-        self.lastname = page.locator("[data-test=\"lastName\"]")
-        self.postalcode = page.locator("[data-test=\"postalCode\"]")
-        self.continue_button = page.locator("[data-test=\"continue\"]")
-        self.finish_button = page.locator("[data-test=\"finish\"]")
-        self.back_to_products = page.locator("[data-test=\"back-to-products\"]")
+from playwright.sync_api import Locator
 
-    def checkout(self, first, last, postal):
-        self.firstname.fill(first)
-        self.lastname.fill(last)
-        self.postalcode.fill(postal)
-        self.continue_button.click()
+from pages.base_page import BasePage
+
+class CartPage(BasePage):
+    path = "/cart.html"
+
+    CART_LINK = '[data-test="shopping-cart-link"]'
+    CHECKOUT = '[data-test="checkout"]'
+    FIRSTNAME = '[data-test="firstName"]'
+    LASTNAME = '[data-test="lastName"]'
+    POSTALCODE = '[data-test="postalCode"]'
+    CONTINUE = '[data-test="continue"]'
+    FINISH = '[data-test="finish"]'
+    CART_BADGE = ".shopping_cart_badge"
+
+    @property
+    def cart_badge(self) -> Locator:
+        return self.locator(self.CART_BADGE)
+
+    def open_cart(self) -> None:
+        self.click(self.CART_LINK)
+
+    def start_checkout(self) -> None:
+        self.click(self.CHECKOUT)
+
+    def fill_shopping(self, first: str, last: str, postal: str) -> None:
+        self.fill(self.FIRSTNAME, first)
+        self.fill(self.LASTNAME, last)
+        self.fill(self.POSTALCODE, postal)
+        self.click(self.CONTINUE)
+
+    def finish(self) -> None:
+        self.click(self.FINISH)

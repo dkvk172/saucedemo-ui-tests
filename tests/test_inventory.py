@@ -1,5 +1,8 @@
 import re
+import pytest
 from playwright.sync_api import expect
+
+pytestmark = pytest.mark.ui
 
 #def test_login_performance_glitch_user(login_page,inventory_page, page):
 #    login_page.open()
@@ -16,7 +19,7 @@ def test_has_title(login_page, page):
 
 def test_add_to_cart(login_page,inventory_page):
     login_page.open()
-    login_page.login("standard_user", "secret_sauce")
+    login_page.login_as_standard_user()
     inventory_page.add_to_cart("sauce-labs-backpack")
     expect(inventory_page.cart_badge).to_have_text("1")
 

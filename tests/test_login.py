@@ -1,7 +1,10 @@
 import re
+import pytest
 from playwright.sync_api import expect
 
+pytestmark = pytest.mark.ui
 
+@pytest.mark.smoke
 def test_login_success(login_page,inventory_page, page):
     login_page.open()
     login_page.login("standard_user", "secret_sauce")
