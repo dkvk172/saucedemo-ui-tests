@@ -7,3 +7,5 @@ allure-results/
 test-results/
 .idea/
 *.log
+.tmp/
+playwright-report/
