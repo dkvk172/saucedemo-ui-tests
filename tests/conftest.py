@@ -1,7 +1,70 @@
+from __future__ import annotations
+
+import time
+import json
+from pathlib import Path
+
 import pytest
+from playwright.sync_api import Browser
+
 from pages.login_page import LoginPage
 from pages.inventory_page import InventoryPage
 from pages.cart_page import CartPage
+
+STATE_DIR = Path(__file__).parent.parent / '.auth'
+STATE_TTL = 30 * 60
+CREDENTIALS = ("standard_user", "secret_sauce")
+
+def _state_usable(path:Path):
+    if not path.exists():
+        return False
+    if time.time() - path.stat().st_mtime >= STATE_TTL:
+        return False
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, UnicodeDecodeError, OSError):
+        return False
+    return bool(data.get("cookies"))
+
+@pytest.fixture(scope="session")
+def auth_state(playwright, browser_name, base_url) -> str:
+
+    state_file = STATE_DIR / f"{browser_name}.json"
+    if _state_usable(state_file):
+        return str(state_file)
+
+    STATE_DIR.mkdir(parents=True, exist_ok=True)
+    browser: Browser = getattr(playwright, browser_name).launch()
+    try:
+        context = browser.new_context(base_url=base_url)
+        page = context.new_page()
+        LoginPage(page).open().login(*CREDENTIALS)
+        page.wait_for_url("**/inventory.html")
+        context.storage_state(path=str(state_file))
+    finally:
+        browser.close()
+
+    return str(state_file)
+
+@pytest.fixture(scope="session")
+def browser_context_args(browser_context_args, auth_state):
+    return {**browser_context_args, "storage_state": auth_state}
+
+@pytest.fixture
+def anonymous(page):
+    page.context.clear_cookies()
+    return page
+
+@pytest.fixture
+def authed_inventory(inventory_page: InventoryPage, login_page: LoginPage) -> InventoryPage:
+    inventory_page.open()
+    if "/inventory.html" not in inventory_page.page.url:
+        login_page.open()
+        login_page.login(*CREDENTIALS)
+        inventory_page.open()
+        inventory_page.page.context.storage_state(path=str(STATE_DIR / f"{...}.json"))
+    inventory_page.expect_loaded()
+    return inventory_page
 
 @pytest.fixture()
 def login_page(page):

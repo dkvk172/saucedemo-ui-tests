@@ -9,3 +9,5 @@ test-results/
 *.log
 .tmp/
 playwright-report/
+
+.auth/
