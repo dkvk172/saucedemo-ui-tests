@@ -53,8 +53,11 @@ def auth_state(playwright, browser_name, base_url) -> str:
     return str(state_file)
 
 @pytest.fixture(scope="session")
-def browser_context_args(browser_context_args, auth_state):
-    return {**browser_context_args, "storage_state": auth_state}
+def browser_context_args(browser_context_args, auth_state, browser_name):
+    return {**browser_context_args,
+            "storage_state": auth_state,
+            "viewport":{"width": 1440, "height": 900},
+            }
 
 @pytest.fixture
 def anonymous(page):
