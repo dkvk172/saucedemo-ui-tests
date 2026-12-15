@@ -22,6 +22,10 @@ class LoginPage(BasePage):
     def error(self) -> Locator:
         return self.locator(self.ERROR)
 
+    @property
+    def login_button(self) -> Locator:
+        return self.locator(self.LOGIN_BUTTON)
+
     def login(self, user: str, password: str) -> None:
         self.username.fill(user)
         self.password.fill(password)

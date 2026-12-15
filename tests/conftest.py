@@ -12,10 +12,10 @@ from pages.inventory_page import InventoryPage
 from pages.cart_page import CartPage
 
 STATE_DIR = Path(__file__).parent.parent / '.auth'
-STATE_TTL = 30 * 60
+STATE_TTL = 5 * 60
 CREDENTIALS = ("standard_user", "secret_sauce")
 
-def _state_usable(path:Path):
+def _state_usable(path:Path) -> bool:
     if not path.exists():
         return False
     if time.time() - path.stat().st_mtime >= STATE_TTL:
@@ -24,7 +24,13 @@ def _state_usable(path:Path):
         data = json.loads(path.read_text(encoding="utf-8"))
     except (json.JSONDecodeError, UnicodeDecodeError, OSError):
         return False
-    return bool(data.get("cookies"))
+
+    cookies = data.get("cookies") or []
+    session = next((c for c in cookies if c.get("name") == "session-username"), None)
+    if not session:
+        return False
+    expires = session.get("expires", -1)
+    return expires == -1 or expires > time.time() + 60
 
 @pytest.fixture(scope="session")
 def auth_state(playwright, browser_name, base_url) -> str:
@@ -56,13 +62,13 @@ def anonymous(page):
     return page
 
 @pytest.fixture
-def authed_inventory(inventory_page: InventoryPage, login_page: LoginPage) -> InventoryPage:
+def authed_inventory(inventory_page, login_page, browser_name) -> InventoryPage:
     inventory_page.open()
     if "/inventory.html" not in inventory_page.page.url:
         login_page.open()
         login_page.login(*CREDENTIALS)
-        inventory_page.open()
-        inventory_page.page.context.storage_state(path=str(STATE_DIR / f"{...}.json"))
+        inventory_page.page.wait_for_url("**/inventory.html")
+        inventory_page.page.context.storage_state(path=str(STATE_DIR / f"{browser_name}.json"))
     inventory_page.expect_loaded()
     return inventory_page
 
