@@ -31,5 +31,3 @@ class LoginPage(BasePage):
         self.password.fill(password)
         self.click(self.LOGIN_BUTTON)
 
-    def login_as_standard_user(self) -> None:
-        self.login("standard_user", "secret_sauce")

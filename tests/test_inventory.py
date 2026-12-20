@@ -4,14 +4,6 @@ from playwright.sync_api import expect
 
 pytestmark = pytest.mark.ui
 
-#def test_login_performance_glitch_user(login_page,inventory_page, page):
-#    login_page.open()
-#    login_page.login("performance_glitch_user", "secret_sauce")
-
-#    expect(page).to_have_url(re.compile(r".*/inventory.html"))
-#    expect(inventory_page.title).to_have_text("Products")
-
-
 def test_has_title(anonymous, login_page, page):
     login_page.open()
     expect(page).to_have_title(re.compile("Swag Labs"))
