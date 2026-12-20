@@ -24,9 +24,6 @@ class BasePage:
     def fill(self, selector: str, value: str) -> None:
         self.locator(selector).fill(value)
 
-    def text_of(self, selector: str) -> str:
-        return self.locator(selector).inner_text()
-
     # ----------断言---------------
     def expect_visible(self, selector: str) -> None:
         expect(self.locator(selector)).to_be_visible()

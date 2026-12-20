@@ -32,5 +32,8 @@ class CartPage(BasePage):
         self.fill(self.POSTALCODE, postal)
         self.click(self.CONTINUE)
 
+    def remove_item(self, item: str) -> None:
+        self.click(f'[data-test="remove-{item}"]')
+
     def finish(self) -> None:
         self.click(self.FINISH)
